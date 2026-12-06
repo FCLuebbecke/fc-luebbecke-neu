@@ -1,6 +1,6 @@
 ---
 modules: vorschau, infra
-station: Doing
+station: Done
 ready: true
 branch: spec/009-vorschau-vercel
 owner: FC Luebbecke <Git@fcluebbecke.de>
@@ -146,13 +146,13 @@ Not part of this acceptance: Einbettung in Private AI (Spec 012)
 - Given: du bist bei Vercel angemeldet
 - When: du die Vorschau-Adresse und danach www.fcluebbecke.de öffnest
 - Then: nur die Vorschau zeigt oben „Vorschau – nicht veröffentlicht“
-- [ ] ok
+- [x] ok
 
 ### R2 · Vorschau lädt selbst neu
 - Given: die Vorschau ist offen
 - When: über Private AI eine Änderung im Entwurf gespeichert wird
 - Then: nach etwa 20 Sekunden zeigt die Vorschau die Änderung, ohne dass du neu lädst
-- [ ] ok
+- [x] ok
 
 ## Questions
 

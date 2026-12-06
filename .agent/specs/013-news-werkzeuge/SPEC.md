@@ -1,6 +1,6 @@
 ---
 modules: mcp
-station: Doing
+station: Done
 ready: true
 branch: spec/013-news-werkzeuge
 owner: FC Luebbecke <Git@fcluebbecke.de>
@@ -103,12 +103,12 @@ Not part of this acceptance: Vorschau neben dem Chat (Spec 012)
 - Given: Private AI ist neu mit dem MCP-Server verbunden
 - When: du fragst „Welche Werkzeuge hast du für News?“
 - Then: Private AI nennt news_anlegen, news_foto usw.
-- [ ] ok
+- [x] ok
 
 ### R2 · Beitrag anlegen mit Foto
 - Given: Private AI ist verbunden
 - When: du einen Spielbericht diktierst, den Vorschlag bestätigst und ein Foto schickst
 - Then: Private AI legt den Beitrag an, setzt das Titelbild, nennt den Vorschau-Link; nach „veröffentlichen“ steht er unter /aktuelles
-- [ ] ok
+- [x] ok
 
 ## Questions

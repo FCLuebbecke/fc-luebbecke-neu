@@ -1,6 +1,6 @@
 ---
 modules: inhalte, seiten, infra
-station: Doing
+station: Done
 ready: true
 branch: spec/008-inhalte-als-dateien
 owner: FC Luebbecke <Git@fcluebbecke.de>
@@ -164,19 +164,19 @@ Not part of this acceptance: Löschen des Sanity-Projekts, Vorschau-Server (009)
 - Given: die Seite läuft lokal oder als Vercel-Vorschau des Branches
 - When: du Startseite (Sponsoren), Fußball → Mannschaften, Badminton und Darts (Mannschaften, Trainingszeiten) mit www.fcluebbecke.de vergleichst
 - Then: gleiche Mannschaften, Trainer, Zeiten, Sponsoren und Fotos in gleicher Reihenfolge; Fotos ohne abgeschnittene Köpfe
-- [ ] ok
+- [x] ok
 
 ### R2 · Änderung erscheint sofort
 - Given: `npm run dev` läuft, `/badminton/trainingszeiten` ist im Browser offen
 - When: du in `src/content/sparten-infos/badminton.json` eine Zeit änderst und speicherst
 - Then: der Browser zeigt die neue Zeit nach 1–2 Sekunden, ohne dass du neu lädst
-- [ ] ok
+- [x] ok
 
 ### R3 · Studio ist weg
 - Given: die Vercel-Vorschau des Branches
 - When: du `/admin` aufrufst
 - Then: es erscheint die 404-Seite
-- [ ] ok
+- [x] ok
 
 Nach der Abnahme, manuell: Sanity-Projekt `u7v527gk` in sanity.io/manage
 löschen (Decision 7) und in `.env` die nicht mehr genutzten Einträge
