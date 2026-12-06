@@ -133,7 +133,8 @@ export function werkzeuge(ctx) {
           treffer.push({
             sammlung: s,
             id,
-            name: daten.name ?? id,
+            name: daten.name ?? daten.titel ?? id,
+            ...(daten.datum ? { datum: daten.datum } : {}),
             ...(daten.kategorie ? { kategorie: daten.kategorie } : {}),
             ...(daten.sparte ? { sparte: daten.sparte } : {}),
             ...(daten.reihenfolge !== undefined ? { reihenfolge: daten.reihenfolge } : {}),
@@ -198,7 +199,11 @@ export function werkzeuge(ctx) {
       if (FESTE_IDS[sammlung]) throw new InhaltsFehler(`In ${sammlung} gibt es nur die festen Einträge ${FESTE_IDS[sammlung].join(', ')}.`);
       await entwurfAktualisieren();
       const kopf = await repo.kopf(ENTWURF);
-      const neueId = id ?? idAusName(felder?.name ?? felder?.titel ?? '');
+      const neueId =
+        id ??
+        (sammlung === 'termine'
+          ? idAusName(`${felder?.datum ?? ''} ${felder?.titel ?? ''}`)
+          : idAusName(felder?.name ?? felder?.titel ?? ''));
       pruefeId(neueId);
       const pfad = inhaltsPfad(sammlung, neueId);
       if (await repo.leseDatei(ENTWURF, pfad)) throw new InhaltsFehler(`Es gibt schon einen Eintrag "${neueId}" in ${sammlung}.`);

@@ -343,3 +343,49 @@ test('entwurf_anlegen für Beiträge bildet die ID aus dem Titel', async () => {
   });
   assert.equal(neu.id, 'gruenkohlessen-2026');
 });
+
+test('Termine: anlegen (ID aus Datum + Titel), suchen, verschieben, löschen', async () => {
+  const { repo, w } = aufbau();
+  const neu = await w.entwurf_anlegen({
+    sammlung: 'termine',
+    felder: { titel: 'Grünkohlessen', datum: '2027-02-06', uhrzeit: '18:30', ort: 'Vereinsheim', sparte: 'verein' },
+  });
+  assert.equal(neu.id, '2027-02-06-gruenkohlessen');
+  assert.equal(neu.vorschau, 'https://vorschau.example.org/termine/');
+  const treffer = await w.inhalt_suchen({ sammlung: 'termine', text: 'grünkohl' });
+  assert.deepEqual(treffer.treffer?.[0] ?? treffer[0], {
+    sammlung: 'termine',
+    id: '2027-02-06-gruenkohlessen',
+    name: 'Grünkohlessen',
+    datum: '2027-02-06',
+    sparte: 'verein',
+  });
+  const geaendert = await w.entwurf_aendern({
+    sammlung: 'termine',
+    id: neu.id,
+    felder: { datum: '2027-02-13', uhrzeit: null },
+    erwartete_revision: neu.revision,
+  });
+  assert.equal(geaendert.daten.datum, '2027-02-13');
+  assert.equal(geaendert.daten.uhrzeit, undefined);
+  await w.entwurf_loeschen({ sammlung: 'termine', id: neu.id, erwartete_revision: geaendert.revision, bestaetigung: true });
+  assert.equal(await repo.leseDatei('preview', 'src/content/termine/2027-02-06-gruenkohlessen.json'), null);
+});
+
+test('Termine: Regeln (Datum, Uhrzeit, bis vor datum, unbekanntes Feld)', async () => {
+  const { w } = aufbau();
+  const basis = { titel: 'Fest', datum: '2027-06-26', ort: 'Platz', sparte: 'verein' };
+  const anlegen = (felder) => w.entwurf_anlegen({ sammlung: 'termine', felder: { ...basis, ...felder } });
+  assert.match(await fehlerText(anlegen({ datum: '26.06.2027' })), /datum: Datum im Format JJJJ-MM-TT/);
+  assert.match(await fehlerText(anlegen({ uhrzeit: '19 Uhr' })), /uhrzeit/);
+  assert.match(await fehlerText(anlegen({ bis: '2027-06-25' })), /bis: bis muss nach datum liegen/);
+  assert.match(await fehlerText(anlegen({ intern: true })), /intern|Unrecognized/);
+  for (const uhrzeit of ['19:00', 'ab 11:00', '10:00–14:00', '9:30']) {
+    const t = await w.entwurf_anlegen({ sammlung: 'termine', id: `t-${uhrzeit.replace(/\D/g, '')}`, felder: { ...basis, uhrzeit } });
+    assert.equal(t.daten.uhrzeit, uhrzeit);
+  }
+  const schema = await w.schema_lesen({ sammlung: 'termine' });
+  assert.equal(schema.felder.titel.pflicht, true);
+  assert.equal(schema.felder.bis.pflicht, false);
+  assert.deepEqual(schema.felder.sparte.werte, ['fussball', 'badminton', 'darts', 'verein']);
+});

@@ -19,6 +19,7 @@ daneben (Use Case UC-001, Specs 009/010). Bis dahin: Datei ändern, mit
 | Trainingszeiten & Ort Badminton/Darts | `src/content/sparten-infos/badminton.json`, `darts.json` | `/badminton/trainingszeiten`, `/darts/trainingszeiten` |
 | Sponsoren | `src/content/sponsoren/` | Startseite |
 | Beiträge „Aktuelles“ | `src/content/beitraege/` | Startseite, `/aktuelles`, Sparten-Seiten |
+| Termine & Jahresplanung | `src/content/termine/` | Startseite („Nächste Termine“), `/termine`, Kalender-Abo `/termine.ics` |
 
 Bilder liegen unter `src/assets/content/<sammlung>/` und werden relativ zur
 JSON-Datei angegeben. Astro rechnet sie beim Build automatisch klein (WebP).
@@ -113,6 +114,27 @@ Der Dateiname ist die Adresse: `saisonstart-2026.json` → `/aktuelles/saisonsta
 Ton: bodenständig, wir-Form, kurze Sätze. Namen nur mit Einverständnis, bei
 der Jugend nur Vornamen oder keine Namen; Fotos von Kindern nur mit
 Einwilligung der Eltern.
+
+### Termin (`termine/*.json`, Spec 017)
+
+Dateiname aus Datum und Titel: `2026-12-18-weihnachtsfeier.json`. Er ist
+zugleich die feste Kennung im Kalender-Abo, deshalb beim Verschieben eines
+Termins den Dateinamen nicht ändern.
+
+| Feld | Pflicht | Hinweis |
+|---|---|---|
+| `titel` | ja | z. B. „Weihnachtsfeier“, höchstens 100 Zeichen |
+| `datum` | ja | `JJJJ-MM-TT` |
+| `bis` | | nur bei mehrtägigen Terminen: letzter Tag |
+| `uhrzeit` | | `19:00`, `ab 11:00` oder `10:00–14:00`; leer = ganztägig |
+| `ort` | ja | z. B. „Vereinsheim“ |
+| `sparte` | ja | `fussball`, `badminton`, `darts` oder `verein` |
+| `beschreibung` | | kurzer Zusatz, höchstens 300 Zeichen (nur auf `/termine`) |
+| `link` | | weiterführender Link |
+
+Vergangene Termine verschwinden mit dem täglichen Rebuild von der Webseite,
+bleiben aber im Kalender-Abo. Fußball-Spiele nicht eintragen – die kommen
+automatisch von fußball.de.
 
 ## Neuen Eintrag anlegen
 
