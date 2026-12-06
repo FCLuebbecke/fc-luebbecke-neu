@@ -9,6 +9,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import TerminEintrag from "../components/TerminEintrag.astro";
 import { getTermine, terminDatum, type Termin } from "../lib/inhalte";
+import { aboLinks } from "../lib/kalender";
 
 const termine = await getTermine();
 
@@ -20,8 +21,7 @@ for (const t of termine) {
   else monate.push({ monat, termine: [t] });
 }
 
-const ics = new URL("/termine.ics", Astro.site ?? Astro.url);
-const abo = `webcal://${ics.host}${ics.pathname}`;
+const abo = aboLinks(Astro.site ?? Astro.url);
 ---
 
 <Layout
@@ -37,11 +37,13 @@ const abo = `webcal://${ics.host}${ics.pathname}`;
     </p>
 
     <div class="termine-seite__abo">
-      <a class="btn btn--primary" href={abo}>Kalender abonnieren</a>
-      <a class="btn btn--secondary" href="/termine.ics" download="fc-luebbecke-termine.ics">.ics herunterladen</a>
+      <a class="btn btn--primary" href={abo.webcal}>Kalender abonnieren</a>
+      <a class="btn btn--secondary" href={abo.google} target="_blank" rel="noopener noreferrer">In Google Kalender abonnieren ↗</a>
       <p class="termine-seite__hinweis">
-        Mit dem Abo erscheinen alle Termine in deinem Handy- oder Computer-Kalender
-        und bleiben automatisch aktuell.
+        Mit dem Abo erscheinen alle Termine in deinem Kalender und bleiben automatisch
+        aktuell – „Kalender abonnieren“ für iPhone, Mac und Outlook, Google Kalender
+        für Android. Einzelne Termine übernimmst du mit „In Kalender“.
+        Oder <a href="/termine.ics" download="fc-luebbecke-termine.ics">alle Termine als Datei herunterladen</a>.
       </p>
     </div>
 
@@ -88,8 +90,12 @@ const abo = `webcal://${ics.host}${ics.pathname}`;
   }
   .termine-seite__hinweis {
     flex-basis: 100%;
+    max-width: var(--measure);
     color: var(--color-muted);
     font-size: var(--fs-small);
+  }
+  .termine-seite__hinweis a {
+    color: var(--color-green-700);
   }
 
   .termine-seite__leer {
