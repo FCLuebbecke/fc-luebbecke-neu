@@ -31,6 +31,10 @@ export const bildPfadSchema = z
 
 const reihenfolge = z.number().int().describe('Sortierung (kleiner = weiter oben)');
 
+const isoDatum = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Datum im Format JJJJ-MM-TT');
+
 const telefon = z
   .string()
   .regex(/^[+0-9][0-9 /()-]{4,}$/, 'Telefonnummer, z. B. "0171 1234567"');
@@ -110,6 +114,24 @@ export function inhaltsSchemas(bild) {
       autor: z.string().optional().describe('z. B. "Jugendabteilung"'),
     }),
 
+    /** Termine & Jahresplanung (Spec 017); Datei-Name = Datum + Titel. */
+    termine: z
+      .object({
+        titel: z.string().trim().min(1).max(100).describe('z. B. "Weihnachtsfeier"'),
+        datum: isoDatum.describe('Tag des Termins, z. B. "2026-12-18"'),
+        bis: isoDatum.optional().describe('nur bei mehrtägigen Terminen: letzter Tag'),
+        uhrzeit: z
+          .string()
+          .regex(/^(ab )?([01]?\d|2[0-3]):[0-5]\d( ?– ?([01]?\d|2[0-3]):[0-5]\d)?$/, 'Uhrzeit wie "19:00", "ab 11:00" oder "10:00–14:00"')
+          .optional()
+          .describe('leer lassen bei ganztägigen Terminen'),
+        ort: z.string().trim().min(1).max(100).describe('z. B. "Vereinsheim"'),
+        sparte: z.enum(['fussball', 'badminton', 'darts', 'verein']),
+        beschreibung: z.string().trim().min(1).max(300).optional().describe('kurzer Zusatz, höchstens 300 Zeichen'),
+        link: z.string().url().optional().describe('weiterführender Link, z. B. zu einem Beitrag'),
+      })
+      .refine((t) => !t.bis || t.bis > t.datum, { message: 'bis muss nach datum liegen', path: ['bis'] }),
+
     /** Sponsoren & Partner (Startseite). */
     sponsoren: z.object({
       name: z.string().trim().min(1),
@@ -121,4 +143,4 @@ export function inhaltsSchemas(bild) {
   };
 }
 
-export const SAMMLUNGEN = ['mannschaften', 'sparten-mannschaften', 'sparten-infos', 'sponsoren', 'beitraege'];
+export const SAMMLUNGEN = ['mannschaften', 'sparten-mannschaften', 'sparten-infos', 'sponsoren', 'beitraege', 'termine'];

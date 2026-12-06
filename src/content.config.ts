@@ -42,4 +42,8 @@ export const collections = {
     loader: jsonIn('sponsoren'),
     schema: (ctx) => regeln(ctx).sponsoren,
   }),
+  termine: defineCollection({
+    loader: jsonIn('termine'),
+    schema: (ctx) => regeln(ctx).termine,
+  }),
 };

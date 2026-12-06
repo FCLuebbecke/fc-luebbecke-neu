@@ -1,0 +1,122 @@
+---
+/**
+ * /termine – Termine & Jahresplanung des Vereins (Spec 017).
+ * Alle kommenden Termine, nach Monat gruppiert. Daten: src/content/termine/,
+ * gepflegt per Private AI (MCP). Kalender-Abo: /termine.ics
+ */
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import TerminEintrag from "../components/TerminEintrag.astro";
+import { getTermine, terminDatum, type Termin } from "../lib/inhalte";
+
+const termine = await getTermine();
+
+const monate: { monat: string; termine: Termin[] }[] = [];
+for (const t of termine) {
+  const monat = terminDatum(t.datum).monat;
+  const gruppe = monate.at(-1);
+  if (gruppe?.monat === monat) gruppe.termine.push(t);
+  else monate.push({ monat, termine: [t] });
+}
+
+const ics = new URL("/termine.ics", Astro.site ?? Astro.url);
+const abo = `webcal://${ics.host}${ics.pathname}`;
+---
+
+<Layout
+  title="Termine & Jahresplanung – FC Lübbecke"
+  description="Termine des FC Lübbecke: Weihnachtsfeier, Versammlungen, Turniere, Saisonabschluss und mehr – als Liste und zum Abonnieren im eigenen Kalender."
+>
+  <Header active="termine" />
+  <main id="inhalt" class="container termine-seite">
+    <h1 class="section-title">Termine &amp; Jahresplanung</h1>
+    <p class="termine-seite__intro">
+      Was im Verein ansteht – von der Weihnachtsfeier bis zum Saisonabschluss.
+      Spiele der Fußballmannschaften stehen im <a href="/fussball/spielplan">Spielplan</a>.
+    </p>
+
+    <div class="termine-seite__abo">
+      <a class="btn btn--primary" href={abo}>Kalender abonnieren</a>
+      <a class="btn btn--secondary" href="/termine.ics" download="fc-luebbecke-termine.ics">.ics herunterladen</a>
+      <p class="termine-seite__hinweis">
+        Mit dem Abo erscheinen alle Termine in deinem Handy- oder Computer-Kalender
+        und bleiben automatisch aktuell.
+      </p>
+    </div>
+
+    {monate.length === 0 ? (
+      <p class="termine-seite__leer">
+        Gerade stehen keine Termine an. Schau bald wieder vorbei – oder folge uns
+        auf <a href="https://www.instagram.com/fcluebbecke/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>.
+      </p>
+    ) : (
+      monate.map((m) => (
+        <section class="monat" aria-label={m.monat}>
+          <h2 class="monat__titel">{m.monat}</h2>
+          <ul class="monat__liste">
+            {m.termine.map((t) => <TerminEintrag termin={t} ausfuehrlich />)}
+          </ul>
+        </section>
+      ))
+    )}
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .termine-seite {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .termine-seite__intro {
+    margin-top: var(--space-2);
+    max-width: var(--measure);
+    color: var(--color-muted);
+  }
+  .termine-seite__intro a,
+  .termine-seite__leer a {
+    color: var(--color-green-700);
+    font-weight: 600;
+  }
+
+  .termine-seite__abo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: var(--space-4) var(--space-5);
+  }
+  .termine-seite__hinweis {
+    flex-basis: 100%;
+    color: var(--color-muted);
+    font-size: var(--fs-small);
+  }
+
+  .termine-seite__leer {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-green-050);
+  }
+
+  .monat + .monat {
+    margin-top: var(--space-5);
+  }
+  .monat__titel {
+    font-family: var(--font-head);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    color: var(--color-green-700);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-bottom: var(--space-1);
+    margin-bottom: var(--space-2);
+    border-bottom: 3px solid var(--color-green-500);
+  }
+  .monat__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+</style>

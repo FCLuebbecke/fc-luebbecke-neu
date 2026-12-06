@@ -17,6 +17,7 @@ export const BILDFELDER = {
   'sparten-infos': [],
   sponsoren: ['logo'],
   beitraege: ['titelbild', 'galerie'],
+  termine: [],
 };
 
 /** Bildfelder, die eine Liste von Bildern sind (bild_hochladen hängt an). */
@@ -109,7 +110,12 @@ function trimme(wert) {
 export function pruefeDaten(sammlung, daten) {
   pruefeSammlung(sammlung);
   const sauber = trimme(daten);
-  const erg = REGELN[sammlung].strict().safeParse(sauber);
+  // Regeln mit Zusatzprüfung (z. B. termine: bis nach datum) sind ZodEffects:
+  // erst die Felder streng prüfen (keine unbekannten), dann die Zusatzprüfung.
+  const regel = REGELN[sammlung];
+  const kern = regel instanceof z.ZodEffects ? regel.innerType() : regel;
+  let erg = kern.strict().safeParse(sauber);
+  if (erg.success && kern !== regel) erg = regel.safeParse(sauber);
   if (!erg.success) {
     const zeilen = erg.error.issues.map(
       (i) => `- ${i.path.join('.') || '(Eintrag)'}: ${i.message}`,
@@ -177,6 +183,14 @@ export function beschreibeSchema(sammlung) {
             'galerie: weitere Fotos mit bild_hochladen (feld "galerie") anhängen; entfernen/umsortieren über entwurf_aendern.',
           ]
         : []),
+      ...(sammlung === 'termine'
+        ? [
+            'Fußball-Spiele nicht eintragen: die kommen automatisch von fußball.de.',
+            'datum im Format JJJJ-MM-TT; Jahr aus dem Zusammenhang ableiten und im Vorschlag nennen. bis nur bei mehrtägigen Terminen.',
+            'uhrzeit leer lassen, wenn der Termin ganztägig ist oder die Zeit noch nicht feststeht.',
+            'Die ID wird aus Datum und Titel gebildet (z. B. "2026-12-18-weihnachtsfeier"). Vergangene Termine verschwinden von selbst.',
+          ]
+        : []),
       ...(sammlung === 'mannschaften'
         ? ['Trainer: telefon/email erscheinen nur mit veroeffentlichen: true und nur mit Zustimmung der Person.']
         : []),
@@ -197,6 +211,8 @@ export function seitenPfad(sammlung, id, daten) {
       return '/#sponsoren-title';
     case 'beitraege':
       return id ? `/aktuelles/${id}/` : '/aktuelles/';
+    case 'termine':
+      return '/termine/';
     default:
       return '/';
   }
