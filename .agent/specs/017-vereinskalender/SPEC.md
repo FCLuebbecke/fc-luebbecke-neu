@@ -40,6 +40,11 @@ Im Umfang:
 - **Kalender-Abo:** `/termine.ics` (iCalendar, statisch erzeugt) mit allen
   Terminen, auch vergangenen (Decision 7). Auf `/termine` steht ein Link „Kalender abonnieren“
   (`webcal://`) und daneben „.ics herunterladen“.
+- **Einzelne Termine in den Kalender** (Ergänzung 2026-12-06): an jedem
+  Termin auf `/termine` ein Knopf „In Kalender“ (`/termine/<id>.ics`, nur
+  dieser Termin) und ein Link „Google Kalender ↗“ (fertig ausgefüllt). Oben
+  zusätzlich „In Google Kalender abonnieren ↗“ für Android; die
+  Gesamtdatei bleibt als Textlink erreichbar.
 - **Navigation:** „Termine“ im Untermenü „Verein“ (neben Aktuelles,
   100 Jahre) und im Footer.
 - **Pflege per Private AI:** `termine` kommt in `SAMMLUNGEN`, damit die
@@ -114,6 +119,18 @@ Nicht im Umfang:
     „10:00–14:00“.
 11. 2026-12-06 – Startseiten-Block auf weißem Grund statt hellgrün: direkt
     darüber liegt das hellgrüne Instagram-Raster, sonst verschwimmen beide.
+13. 2026-12-06 – Einzeltermine und Google (Wunsch im Chat): `webcal://`
+    funktioniert auf Android meist nicht, Google Kalender importiert dort
+    keine .ics-Links. Deshalb je Termin ein Google-Link
+    (`calendar/render?action=TEMPLATE`) und für das Abo
+    `calendar/r?cid=webcal://…`. Reine Links, Google wird erst beim Antippen
+    kontaktiert – kein Consent nötig. Nur auf `/termine`, die Startseite
+    bleibt kompakt.
+14. 2026-12-06 – Kalender-Erzeugung nach `src/lib/kalender.ts` (Abo und
+    Einzeltermine teilen sie). Termine mit Uhrzeit ohne Ende bekommen jetzt
+    ein festes DTEND (+2 h, spätestens 23:59) statt DURATION, damit .ics und
+    Google-Link dieselbe Zeit zeigen. DESCRIPTION enthält immer den Link auf
+    `/termine`.
 12. 2026-12-06 – Modul `infra` ergänzt (nur `INHALTE.md`). Überschneidung
     mit 014/015 (Doing, `seiten`/`inhalte`): neue Dateien, nur `Header.astro`,
     `Footer.astro`, `index.astro`, `schemas.mjs`, `content.config.ts` und
@@ -149,6 +166,9 @@ Nicht im Umfang:
   - Validator: Python `icalendar`; Import in den macOS-Kalender bleibt für die Abnahme (R3)
 - [x] Datumsblock: doppelter Punkt „18.12..“ behoben (added)
 - [x] Startseiten-Block auf weißen Grund (added, Decision 11)
+- [x] Einzeltermine: `/termine/<id>.ics`, Knopf „In Kalender“,
+      Google-Kalender-Link je Termin, Google-Abo-Link (added, Decision 13)
+- [x] Kalender-Erzeugung nach `src/lib/kalender.ts` (added, Decision 14)
 
 ## Verification
 
@@ -171,6 +191,16 @@ Nicht im Umfang:
   (Burger-Menü, Karten gestapelt, Uhrzeit in der Meta-Zeile) und von der
   Startseite (Block nach Instagram, 4 Termine, „Alle Termine →“).
   „Verein“ ist auf `/termine` als aktiv unterstrichen.
+- Ergänzung Einzeltermine: Build erzeugt `dist/termine/<id>.ics` je
+  kommendem Termin (3); alle mit Python `icalendar` gelesen (ganztägig,
+  Hallenturnier 20.–22.02. exklusiv, ohne Kalendername). Testtermin
+  „Test, mit; Komma“ 22:30 → Ende 23:59 +02:00, Google-Link mit
+  `dates=20270703T223000/20270703T235900&ctz=Europe/Berlin`, Komma und
+  Semikolon korrekt maskiert; Testdatei entfernt. Google-Abo-Link:
+  `calendar/r?cid=webcal%3A%2F%2Fwww.fcluebbecke.de%2Ftermine.ics`.
+  Dev-Server liefert `.ics` als `text/calendar`. Screenshot 500 px: Knopf
+  „＋ In Kalender“ (44 px) und „Google Kalender ↗“ nebeneinander.
+  `npm run test:mcp` 26/26.
 
 ## Review
 
@@ -193,6 +223,12 @@ vor dem Livegang ersetzen oder löschen)
 Hinweis: Der Abo-Link zeigt immer auf www.fcluebbecke.de. Vor dem Livegang
 gibt es dort noch keine Datei – zum Testen in der Vorschau
 „.ics herunterladen“ nehmen und öffnen.
+
+### R4 · Einzelnen Termin übernehmen (Handy)
+- Given: `/termine` live auf iPhone und auf einem Android-Handy
+- When: du bei einem Termin „In Kalender“ (iPhone) bzw. „Google Kalender ↗“ (Android) tippst
+- Then: der Termin erscheint mit Titel, Datum, Ort im eigenen Kalender; auf Android legt „In Google Kalender abonnieren“ das Abo an
+- [ ] ok
 
 ### R3 · Termin per Private AI anlegen
 - Given: Private AI ist mit dem MCP-Server verbunden (nach dem Livegang, der Server läuft auf main)

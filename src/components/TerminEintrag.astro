@@ -6,10 +6,11 @@
  * Das <li> mit Rahmen kommt von hier, die <ul> vom Aufrufer.
  */
 import { SPARTEN_NAMEN, terminDatum, terminUhrzeit, terminZeitraum, type Termin } from "../lib/inhalte";
+import { googleTerminLink } from "../lib/kalender";
 
 interface Props {
   termin: Termin;
-  /** Beschreibung und Link zeigen (auf /termine ja, Startseite nein) */
+  /** Beschreibung, Link und „In Kalender“ zeigen (auf /termine ja, Startseite nein) */
   ausfuehrlich?: boolean;
 }
 
@@ -39,6 +40,27 @@ const extern = t.link && !t.link.startsWith("https://www.fcluebbecke.de");
       >
         Mehr erfahren{extern ? " ↗" : " →"}
       </a>
+    )}
+    {ausfuehrlich && (
+      <p class="termin__kalender">
+        <a
+          class="termin__kal-btn"
+          href={`/termine/${t.id}.ics`}
+          download={`${t.id}.ics`}
+          aria-label={`${t.titel} in den Kalender übernehmen`}
+        >
+          <span aria-hidden="true">＋</span> In Kalender
+        </a>
+        <a
+          class="termin__kal-link"
+          href={googleTerminLink(t)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${t.titel} in Google Kalender eintragen (öffnet neues Fenster)`}
+        >
+          Google Kalender ↗
+        </a>
+      </p>
     )}
   </div>
   <div class="termin__time" aria-hidden="true">{terminUhrzeit(t)}</div>
@@ -122,6 +144,39 @@ const extern = t.link && !t.link.startsWith("https://www.fcluebbecke.de");
     display: inline-block;
     min-height: var(--tap);
     line-height: var(--tap);
+    font-weight: 600;
+    color: var(--color-green-700);
+  }
+
+  /* Kalender-Knöpfe: Tippfläche ≥ 44 px */
+  .termin__kalender {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem var(--space-2);
+    margin-top: 0.25rem;
+  }
+  .termin__kal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: var(--tap);
+    padding: 0 0.9rem;
+    border: 2px solid var(--color-green-700);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-weight: 500;
+    color: var(--color-green-700);
+    text-decoration: none;
+  }
+  .termin__kal-btn:hover {
+    background: var(--color-green-050);
+  }
+  .termin__kal-link {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+    font-size: var(--fs-small);
     font-weight: 600;
     color: var(--color-green-700);
   }
