@@ -348,28 +348,28 @@ test('Termine: anlegen (ID aus Datum + Titel), suchen, verschieben, löschen', a
   const { repo, w } = aufbau();
   const neu = await w.entwurf_anlegen({
     sammlung: 'termine',
-    felder: { titel: 'Grünkohlessen', datum: '2027-02-06', uhrzeit: '18:30', ort: 'Vereinsheim', sparte: 'verein' },
+    felder: { titel: 'Testabend Übungsleiter', datum: '2031-02-06', uhrzeit: '18:30', ort: 'Vereinsheim', sparte: 'verein' },
   });
-  assert.equal(neu.id, '2027-02-06-gruenkohlessen');
+  assert.equal(neu.id, '2031-02-06-testabend-uebungsleiter');
   assert.equal(neu.vorschau, 'https://vorschau.example.org/termine/');
-  const treffer = await w.inhalt_suchen({ sammlung: 'termine', text: 'grünkohl' });
+  const treffer = await w.inhalt_suchen({ sammlung: 'termine', text: 'testabend übungs' });
   assert.deepEqual(treffer.treffer?.[0] ?? treffer[0], {
     sammlung: 'termine',
-    id: '2027-02-06-gruenkohlessen',
-    name: 'Grünkohlessen',
-    datum: '2027-02-06',
+    id: '2031-02-06-testabend-uebungsleiter',
+    name: 'Testabend Übungsleiter',
+    datum: '2031-02-06',
     sparte: 'verein',
   });
   const geaendert = await w.entwurf_aendern({
     sammlung: 'termine',
     id: neu.id,
-    felder: { datum: '2027-02-13', uhrzeit: null },
+    felder: { datum: '2031-02-13', uhrzeit: null },
     erwartete_revision: neu.revision,
   });
-  assert.equal(geaendert.daten.datum, '2027-02-13');
+  assert.equal(geaendert.daten.datum, '2031-02-13');
   assert.equal(geaendert.daten.uhrzeit, undefined);
   await w.entwurf_loeschen({ sammlung: 'termine', id: neu.id, erwartete_revision: geaendert.revision, bestaetigung: true });
-  assert.equal(await repo.leseDatei('preview', 'src/content/termine/2027-02-06-gruenkohlessen.json'), null);
+  assert.equal(await repo.leseDatei('preview', 'src/content/termine/2031-02-06-testabend-uebungsleiter.json'), null);
 });
 
 test('Termine: Regeln (Datum, Uhrzeit, bis vor datum, unbekanntes Feld)', async () => {
