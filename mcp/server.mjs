@@ -12,7 +12,8 @@ import { RepoFehler } from './repo-github.mjs';
 const sammlung = z.enum(SAMMLUNGEN).describe(
   'mannschaften = Fußball-Mannschaften; sparten-mannschaften = Badminton/Darts-Mannschaften; ' +
     'sparten-infos = Trainingszeiten & Ort Badminton/Darts (IDs badminton, darts); sponsoren = Sponsoren; ' +
-    'beitraege = News-Beiträge „Aktuelles“ (Markdown-Text, Titelbild, Galerie)',
+    'beitraege = News-Beiträge „Aktuelles“ (Markdown-Text, Titelbild, Galerie); ' +
+    'termine = Vereinskalender / Jahresplanung (Weihnachtsfeier, Saisonabschluss, Versammlung …)',
 );
 const id = z.string().describe('ID des Eintrags = Dateiname ohne .json, z. B. "2-mannschaft"');
 const revision = z.string().describe('Revision aus inhalt_lesen (Schutz vor gleichzeitigen Änderungen)');
@@ -29,6 +30,10 @@ Ablauf:
 News / Beiträge „Aktuelles“: immer die news_*-Werkzeuge nutzen (news_auflisten, news_lesen, news_anlegen,
 news_bearbeiten, news_foto, news_loeschen). Fakten im Chat erfragen (Anlass, Ergebnis, Datum, Namen nur mit Einverständnis),
 Titel, Teaser und Text (Markdown) vorschlagen, nach "ok" mit news_anlegen anlegen, dann das Foto mit news_foto als Titelbild setzen.
+Termine / Vereinskalender (Seite /termine, Startseite, Kalender-Abo): Sammlung termine mit inhalt_suchen,
+entwurf_anlegen, entwurf_aendern, entwurf_loeschen. Titel, Datum (Wochentag zur Kontrolle nennen), Uhrzeit, Ort und Sparte
+erfragen bzw. vorschlagen, nach "ok" anlegen. Mehrere Termine (z. B. eine Jahresplanung) erst als Liste zeigen, dann einzeln anlegen.
+Fußball-Spiele nicht eintragen – die kommen automatisch von fußball.de.
 Regeln: Ton bodenständig und sachlich. Telefon/E-Mail von Trainern nur mit Zustimmung der Person (veroeffentlichen: true).
 Code, Layout, Impressum und Datenschutz kann dieser Server nicht ändern – dafür den Webmaster ansprechen.
 Fehlermeldungen ehrlich weitergeben; nichts gilt als veröffentlicht, bevor veroeffentlichen Erfolg meldet.`;

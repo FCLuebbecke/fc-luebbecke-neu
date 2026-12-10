@@ -2,7 +2,7 @@
 modules: inhalte, seiten, mcp
 branch: spec/007-news-aktuelles
 owner: FC Luebbecke <Git@fcluebbecke.de>
-station: Doing
+station: Done
 ready: true
 needs_human: true
 nummer: 007
@@ -249,25 +249,25 @@ Not part of this acceptance: Archiv/Seitenaufteilung (> 60 Einträge)
 - Given: Private AI ist mit dem MCP-Server verbunden (nach dem Livegang)
 - When: du Fakten für einen Beitrag nennst, den Vorschlag bestätigst und ein Foto schickst
 - Then: Private AI legt den Beitrag an, setzt das Titelbild; die Vorschau zeigt ihn auf der Startseite und unter /aktuelles
-- [ ] ok
+- [x] ok
 
 ### R2 · Ohne Titelbild nicht live
 - Given: ein Beitrag ohne Titelbild liegt im Entwurf
 - When: du „veröffentlichen“ sagst
 - Then: Private AI lehnt ab und bittet um ein Titelbild
-- [ ] ok
+- [x] ok
 
 ### R3 · Aktuelles-Seite und Filter
 - Given: mindestens ein Beitrag ist live
 - When: du /aktuelles öffnest und „Fußball“ bzw. „Instagram“ wählst
 - Then: Beiträge und Instagram-Kacheln erscheinen gemischt nach Datum, der Filter zeigt nur Passendes
-- [ ] ok
+- [x] ok
 
 ### R4 · Teilen und Handy
 - Given: eine Detailseite mit Titelbild
 - When: du den Link per WhatsApp an dich selbst schickst und die Seite auf dem Handy öffnest
 - Then: die Vorschau zeigt Titel und Titelbild; Karten stapeln, die Galerie öffnet und schließt
-- [ ] ok
+- [x] ok
 
 ---
 
