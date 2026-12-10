@@ -1,6 +1,6 @@
 ---
 modules: seiten
-station: Doing
+station: Done
 ready: true
 branch: spec/011-vereinsshop
 order: 4
@@ -98,18 +98,23 @@ aus der Vorlage, etwas unscharf)
 - Given: die Startseite der Vercel-Vorschau
 - When: du unter das große Hero-Foto scrollst
 - Then: der cremefarbene Banner „Trag Lübbecke.“ mit Badge „−10 % bis 10.12.“ und zwei Produktkarten erscheint; Klick auf „Zum Vereinsshop →“ oder eine Karte öffnet den Macron-Shop in neuem Tab
-- [ ] ok
+- [x] ok
 
 ### R2 · Handy-Ansicht
 - Given: die Startseite auf dem Handy
 - When: du zum Banner scrollst
 - Then: Überschrift, Text, Link, Badge und die beiden Karten stehen sauber untereinander bzw. nebeneinander, nichts ist abgeschnitten
-- [ ] ok
+- [x] ok
 
 ### R3 · Shop-Links in Menü und Footer
 - Given: eine beliebige Unterseite (z. B. Fußball → Mannschaften)
 - When: du „Verein“ aufklappst (Desktop und Burger) und in den Footer schaust
 - Then: „Vereinsshop ↗“ im Verein-Menü und im Footer öffnen den Macron-Shop in neuem Tab
-- [ ] ok
+- [x] ok
 
 ## Questions
+
+## History
+
+- 2026-12-10: Review-Punkte vom Menschen freigegeben, `main` (Terminkalender,
+  Termin-Inhalte) in den Spec-Branch gemergt, Livegang nach `main` freigegeben.
